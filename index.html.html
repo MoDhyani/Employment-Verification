@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employment Letter Verification</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh}
+:root{--ink:#1a1a18;--ink2:#6b6b66;--ink3:#9b9b96;--paper:#fafaf7;--surface:#f0efe9;--border:#ddddd5;--green:#1a6b4a;--green-bg:#e8f5ee;--red:#8b2020;--red-bg:#faeaea;--accent:#2a4db5;--mono:'DM Mono',monospace}
+
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+header{background:var(--ink);color:white;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:500;opacity:.9}
+.nav{display:flex;gap:0}
+.nav button{background:none;border:none;color:white;font-family:'DM Sans',sans-serif;font-size:13px;padding:.5rem 1rem;cursor:pointer;opacity:.5;border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.5px}
+.nav button.active{opacity:1;border-bottom-color:white}
+.nav button:hover{opacity:.8}
+
+main{padding:2rem;max-width:900px;margin:0 auto;width:100%}
+
+h2{font-size:22px;font-weight:500;margin-bottom:.25rem}
+.subtitle{color:var(--ink2);font-size:14px;margin-bottom:2rem}
+
+.form-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--ink2)}
+input,select{font-family:'DM Sans',sans-serif;font-size:14px;padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--paper);color:var(--ink);outline:none;transition:border .15s}
+input:focus,select:focus{border-color:var(--ink)}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:.6rem 1.25rem;border-radius:8px;cursor:pointer;border:none;transition:all .15s;letter-spacing:.3px}
+.btn-primary{background:var(--ink);color:white}
+.btn-primary:hover{background:#333}
+.btn-sm{padding:.35rem .75rem;font-size:12px;border-radius:6px}
+.btn-revoke{background:none;border:1px solid var(--border);color:var(--ink2);cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-revoke:hover{border-color:#ccc;color:var(--ink)}
+
+.records{display:flex;flex-direction:column;gap:.75rem}
+.record{background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center}
+.record.revoked{opacity:.5}
+.ref{font-family:var(--mono);font-size:12px;background:var(--surface);padding:.3rem .6rem;border-radius:6px;color:var(--ink2);white-space:nowrap}
+.record-name{font-weight:500;font-size:15px}
+.record-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+.record-actions{display:flex;gap:.5rem;align-items:center}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:.2rem .6rem;border-radius:20px;letter-spacing:.3px}
+.badge-active{background:var(--green-bg);color:var(--green)}
+.badge-revoked{background:#f0ede8;color:#888}
+.badge-expired{background:var(--red-bg);color:var(--red)}
+
+.empty{text-align:center;padding:3rem;color:var(--ink3);font-size:14px}
+
+.verify-wrap{max-width:480px;margin:0 auto}
+.verify-box{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:2rem;margin-bottom:1.5rem}
+.verify-input-row{display:flex;gap:.75rem}
+.verify-input-row input{flex:1;font-family:var(--mono);letter-spacing:1px;font-size:15px}
+.result-card{border-radius:12px;padding:1.5rem;margin-top:1rem}
+.result-valid{background:var(--green-bg);border:1px solid #b8e0cb}
+.result-invalid{background:var(--red-bg);border:1px solid #f0c0c0}
+.result-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.result-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:white}
+.result-title{font-size:16px;font-weight:600}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .75rem}
+.result-row{display:flex;flex-direction:column;gap:2px}
+.result-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--green);font-weight:500}
+.result-val{font-size:14px;font-weight:500;color:var(--ink)}
+.tip{background:var(--surface);border-radius:10px;padding:1rem 1.25rem;font-size:13px;color:var(--ink2);line-height:1.6}
+.tip strong{color:var(--ink);font-weight:500}
+
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.count{font-size:13px;color:var(--ink2)}
+
+/* Admin password gate */
+.gate{max-width:360px;margin:4rem auto;background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:2rem}
+.gate h2{font-size:18px;margin-bottom:.25rem}
+.gate p{font-size:13px;color:var(--ink2);margin-bottom:1.25rem}
+.gate input{width:100%;margin-bottom:.75rem}
+.gate-error{font-size:12px;color:var(--red);margin-top:.5rem}
+
+@media(max-width:600px){
+  .form-grid,.form-grid.three{grid-template-columns:1fr}
+  .record{grid-template-columns:1fr;gap:.5rem}
+  .result-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">VerifyLetter</div>
+  <nav class="nav">
+    <button class="active" onclick="showTab('verify')" id="tab-verify">Verify</button>
+    <button onclick="showTab('admin')" id="tab-admin">Admin</button>
+  </nav>
+</header>
+<main id="main"></main>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+// Change this password before deploying!
+const ADMIN_PASSWORD = 'test2026';
+// ────────────────────────────────────────────────────────────
+
+let records = [];
+let currentTab = 'verify';
+let adminUnlocked = false;
+
+function loadRecords() {
+  try { records = JSON.parse(localStorage.getItem('vl-records') || '[]'); }
+  catch(e) { records = []; }
+}
+
+function saveRecords() {
+  localStorage.setItem('vl-records', JSON.stringify(records));
+}
+
+function genRef() {
+  const y = new Date().getFullYear();
+  const n = String(Math.floor(Math.random() * 90000) + 10000);
+  return `EMP-${y}-${n}`;
+}
+
+function addMonths(months) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + parseInt(months));
+  return d.toISOString().split('T')[0];
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  return new Date(s + 'T12:00:00').toLocaleDateString('en-CA', {year:'numeric', month:'short', day:'numeric'});
+}
+
+function statusOf(r) {
+  if (r.revoked) return 'revoked';
+  if (r.expiry && new Date(r.expiry) < new Date()) return 'expired';
+  return 'active';
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-verify').className = tab === 'verify' ? 'active' : '';
+  document.getElementById('tab-admin').className = tab === 'admin' ? 'active' : '';
+  render();
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+
+function renderVerify() {
+  return `
+  <div class="verify-wrap">
+    <h2>Verify employment</h2>
+    <p class="subtitle">Enter a reference number to confirm a letter's authenticity.</p>
+    <div class="verify-box">
+      <div class="verify-input-row">
+        <input id="v-ref" placeholder="EMP-2026-XXXXX" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')doVerify()">
+        <button class="btn btn-primary" onclick="doVerify()">Verify</button>
+      </div>
+      <div id="verify-result"></div>
+    </div>
+    <div class="tip">
+      <strong>For recipients:</strong> Enter the reference number printed at the bottom of your employment letter to confirm it was legitimately issued and has not been revoked or expired.
+    </div>
+  </div>`;
+}
+
+function renderAdminGate() {
+  return `
+  <div class="gate">
+    <h2>Admin access</h2>
+    <p>Enter your HR password to manage issued letters.</p>
+    <input type="password" id="admin-pw" placeholder="Password" onkeydown="if(event.key==='Enter')tryUnlock()">
+    <button class="btn btn-primary" style="width:100%" onclick="tryUnlock()">Sign in</button>
+    <div class="gate-error" id="gate-err"></div>
+  </div>`;
+}
+
+function renderAdmin() {
+  const active = records.filter(r => statusOf(r) === 'active').length;
+  return `
+  <h2>Issue a letter</h2>
+  <p class="subtitle">Fill in the employee details to generate a verifiable reference number.</p>
+  <div class="form-card">
+    <div class="form-grid" style="margin-bottom:1rem">
+      <div class="field"><label>Full name</label><input id="f-name" placeholder="Jane Smith"></div>
+      <div class="field"><label>Job title</label><input id="f-title" placeholder="Senior Software Engineer"></div>
+    </div>
+    <div class="form-grid three" style="margin-bottom:1rem">
+      <div class="field"><label>Annual salary</label><input id="f-salary" placeholder="$110,000 CAD"></div>
+      <div class="field"><label>Start date</label><input type="date" id="f-start"></div>
+      <div class="field"><label>Employment type</label>
+        <select id="f-type">
+          <option>Full-time permanent</option>
+          <option>Part-time permanent</option>
+          <option>Full-time contract</option>
+          <option>Part-time contract</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-bottom:1.25rem">
+      <div class="field"><label>Issued by (HR name)</label><input id="f-hr" placeholder="Sarah Johnson"></div>
+      <div class="field"><label>Valid for</label>
+        <select id="f-validity">
+          <option value="3">3 months</option>
+          <option value="6" selected>6 months</option>
+          <option value="12">12 months</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="issueRecord()">Generate reference number</button>
+  </div>
+
+  <div class="section-header">
+    <h2 style="font-size:17px;margin-bottom:0">Issued letters</h2>
+    <span class="count">${active} active · ${records.length} total</span>
+  </div>
+  <div class="records">
+    ${records.length === 0
+      ? '<div class="empty">No letters issued yet.</div>'
+      : records.slice().reverse().map(r => {
+          const s = statusOf(r);
+          const bc = s === 'active' ? 'badge-active' : s === 'revoked' ? 'badge-revoked' : 'badge-expired';
+          return `<div class="record ${s === 'revoked' ? 'revoked' : ''}">
+            <div class="ref">${r.ref}</div>
+            <div>
+              <div class="record-name">${r.name}</div>
+              <div class="record-meta">${r.title} · ${r.empType} · ${r.salary || '—'} · Started ${fmtDate(r.start)}</div>
+              <div class="record-meta" style="margin-top:2px">Issued by ${r.hr || '—'} · Expires ${fmtDate(r.expiry)}</div>
+            </div>
+            <div class="record-actions">
+              <span class="badge ${bc}">${s}</span>
+              ${s === 'active' ? `<button class="btn btn-sm btn-revoke" onclick="revokeRecord('${r.ref}')">Revoke</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+  </div>`;
+}
+
+function render() {
+  const el = document.getElementById('main');
+  if (currentTab === 'verify') {
+    el.innerHTML = renderVerify();
+  } else {
+    el.innerHTML = adminUnlocked ? renderAdmin() : renderAdminGate();
+  }
+}
+
+// ── ACTIONS ──────────────────────────────────────────────────
+
+function tryUnlock() {
+  const pw = document.getElementById('admin-pw').value;
+  if (pw === ADMIN_PASSWORD) {
+    adminUnlocked = true;
+    render();
+  } else {
+    document.getElementById('gate-err').textContent = 'Incorrect password.';
+  }
+}
+
+function doVerify() {
+  const ref = document.getElementById('v-ref').value.trim().toUpperCase();
+  const el = document.getElementById('verify-result');
+  if (!ref) { el.innerHTML = ''; return; }
+
+  const r = records.find(x => x.ref === ref);
+  if (!r) {
+    el.innerHTML = `<div class="result-card result-invalid">
+      <div class="result-header">
+        <div class="result-icon">❌</div>
+        <div><div class="result-title" style="color:var(--red)">Not found</div>
+        <div style="font-size:13px;color:var(--ink2);margin-top:2px">No letter with this reference number exists in our records.</div></div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  const s = statusOf(r);
+  if (s !== 'active') {
+    el.innerHTML = `<div class="result-card result-invalid">
+      <div class="result-header">
+        <div class="result-icon">⚠️</div>
+        <div><div class="result-title" style="color:var(--red)">Letter ${s}</div>
+        <div style="font-size:13px;color:var(--ink2);margin-top:2px">This letter has been ${s} and is no longer valid.</div></div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="result-card result-valid">
+    <div class="result-header">
+      <div class="result-icon">✅</div>
+      <div><div class="result-title" style="color:var(--green)">Verified — letter is authentic</div>
+      <div style="font-size:13px;color:#3a8a5a;margin-top:2px">This letter was legitimately issued and is currently valid.</div></div>
+    </div>
+    <div class="result-grid">
+      <div class="result-row"><span class="result-label">Employee</span><span class="result-val">${r.name}</span></div>
+      <div class="result-row"><span class="result-label">Title</span><span class="result-val">${r.title}</span></div>
+      <div class="result-row"><span class="result-label">Employment</span><span class="result-val">${r.empType}</span></div>
+      <div class="result-row"><span class="result-label">Annual salary</span><span class="result-val">${r.salary || '—'}</span></div>
+      <div class="result-row"><span class="result-label">Start date</span><span class="result-val">${fmtDate(r.start)}</span></div>
+      <div class="result-row"><span class="result-label">Valid until</span><span class="result-val">${fmtDate(r.expiry)}</span></div>
+    </div>
+  </div>`;
+}
+
+function issueRecord() {
+  const name = document.getElementById('f-name').value.trim();
+  const title = document.getElementById('f-title').value.trim();
+  if (!name || !title) { alert('Name and title are required.'); return; }
+  const rec = {
+    ref: genRef(),
+    name,
+    title,
+    salary: document.getElementById('f-salary').value.trim(),
+    start: document.getElementById('f-start').value,
+    empType: document.getElementById('f-type').value,
+    hr: document.getElementById('f-hr').value.trim(),
+    expiry: addMonths(document.getElementById('f-validity').value),
+    issued: new Date().toISOString(),
+    revoked: false
+  };
+  records.push(rec);
+  saveRecords();
+  render();
+}
+
+function revokeRecord(ref) {
+  if (!confirm(`Revoke letter ${ref}?\n\nIt will immediately show as invalid when verified.`)) return;
+  records = records.map(r => r.ref === ref ? {...r, revoked: true} : r);
+  saveRecords();
+  render();
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadRecords();
+render();
+</script>
+</body>
+</html>
